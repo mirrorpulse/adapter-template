@@ -1,0 +1,6 @@
+{
+  "sample.title": "示例存储适配器",
+  "sample.description": "用于测试适配器部署的内存存储来源。",
+  "sample.setup": "示例存储",
+  "sample.instructions": "请在 MirrorPulse 中选择文件夹名称。示例初始包含一个说明文件。Worker 退出时会丢弃更改。"
+}
