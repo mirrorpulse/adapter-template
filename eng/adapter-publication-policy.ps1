@@ -16,7 +16,8 @@ function Get-AdapterPublicationRequest {
         $Repository -cnotmatch '\A[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z') { throw 'Publication requires the exact checked-out event source.' }
     if ($Event -ceq 'push') {
         if ($Ref -cne 'refs/heads/main') { throw 'Only classified main pushes prepare stable publication.' }
-        return [pscustomobject]@{ Channel = 'Stable'; Publish = $true }
+        # Exercise the complete candidate pipeline without releasing the upstream sample.
+        return [pscustomobject]@{ Channel = 'Stable'; Publish = ($Repository -ine 'mirrorpulse/adapter-template') }
     }
     if ($Event -cne 'workflow_dispatch' -or $Channel -cnotin @('Stable', 'Preview') -or
         ($Channel -ceq 'Preview' -and $Ref -cne 'refs/heads/develop') -or

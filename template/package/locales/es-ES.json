@@ -1,0 +1,6 @@
+{
+  "sample.title": "Adaptador de almacenamiento de ejemplo",
+  "sample.description": "Un origen de almacenamiento en memoria para probar la implementación de un adaptador.",
+  "sample.setup": "Almacenamiento de ejemplo",
+  "sample.instructions": "Elige un nombre de carpeta en MirrorPulse. El ejemplo incluye un archivo de instrucciones. Los cambios se descartan al cerrar el proceso del adaptador."
+}
