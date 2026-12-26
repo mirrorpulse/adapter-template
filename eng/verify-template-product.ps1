@@ -2,8 +2,7 @@
 param(
     [Parameter(Mandatory)][string]$PackagePath,
     [Parameter(Mandatory)][string]$ProductRepositoryPath,
-    [Parameter(Mandatory)][string]$ResultsDirectory,
-    [switch]$OfficialSignature
+    [Parameter(Mandatory)][string]$ResultsDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,7 +22,7 @@ Push-Location -LiteralPath $product
 try {
     $env:MP_TEMPLATE_PACKAGE = $package
     $env:MP_TEMPLATE_PUBLIC_KEY = $package + '.public.pem'
-    $env:MP_TEMPLATE_OFFICIAL_SIGNED = $OfficialSignature.IsPresent.ToString().ToLowerInvariant()
+    $env:MP_TEMPLATE_OFFICIAL_SIGNED = 'false'
     & pwsh -NoProfile -File eng/restore-adapter-sdk.ps1
     if ($LASTEXITCODE -ne 0) { throw 'Pinned product SDK verification failed.' }
 
