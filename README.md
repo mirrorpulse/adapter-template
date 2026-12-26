@@ -8,6 +8,8 @@ Install PowerShell 7 and the .NET SDK selected by `global.json`. On Windows, dou
 
 Run `pwsh ./Build-Adapter.ps1 -Version 1.0.0-preview.1` to choose a package version. Use the protected release workflow for publication. The development launcher also accepts `-ReleaseSignature` when the signing environment is already configured.
 
+In `mirrorpulse/adapter-template`, merges to `main` verify the sample with a disposable signing key and skip publication. In your own repository, a classified merge to `main` starts the stable release process. Configure signing and release environments before merging.
+
 ## Customize the Adapter
 
 1. Edit `eng/release-manifest.json`. Set your Adapter ID, publisher, and single root key. Keep that root key stable across updates.

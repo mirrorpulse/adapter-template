@@ -28,7 +28,13 @@ foreach ($channel in @('stable', 'preview')) {
     if ($channel -ceq 'stable' -and ($arguments[-1] -cne '--latest=true' -or $arguments -contains '--prerelease')) { throw 'Stable release options were corrupted.' }
     if ($channel -ceq 'preview' -and ($arguments[-1] -cne '--latest=false' -or $arguments[-2] -cne '--prerelease')) { throw 'Preview release options were corrupted.' }
 }
-$identity = @{ SourceSha = ('a' * 40); EventSha = ('a' * 40); Repository = 'MirrorPulse/adapter-template' }
+$identity = @{ SourceSha = ('a' * 40); EventSha = ('a' * 40); Repository = 'Example/adapter-template' }
+foreach ($repository in 'MirrorPulse/adapter-template', 'mirrorpulse/adapter-template', 'mirrorpulse/adapter-local') {
+    $result = Get-AdapterPublicationRequest -Repository $repository -SourceSha $identity.SourceSha -EventSha $identity.EventSha -Event push -Ref refs/heads/main
+    if ($result.Channel -cne 'Stable' -or $result.Publish -ne ($repository -ceq 'mirrorpulse/adapter-local')) {
+        throw "Unexpected automatic publication decision for $repository."
+    }
+}
 foreach ($case in @(
     @{ event = 'push'; ref = 'refs/heads/main'; channel = ''; publish = $false; confirm = ''; expected = $true; expectedChannel = 'Stable' },
     @{ event = 'workflow_dispatch'; ref = 'refs/heads/develop'; channel = 'Preview'; publish = $true; confirm = 'PUBLISH'; expected = $true; expectedChannel = 'Preview' },
