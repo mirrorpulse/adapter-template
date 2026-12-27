@@ -38,6 +38,9 @@ jobs:
           ref: ${{ steps.product-verifier.outputs.source }}
           persist-credentials: false
           path: artifacts/product-verifier
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
+        with:
+          global-json-file: artifacts/product-verifier/global.json
       - name: Build a fresh template and run its signed Worker in the SDK and product Host
         env:
           GH_TOKEN: ${{ github.token }}

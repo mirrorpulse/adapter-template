@@ -43,7 +43,15 @@ try {
     if ($null -eq $rsa) { throw 'The signing certificate has no RSA key.' }
     $signature = [Convert]::ToBase64String($rsa.SignData([Text.Encoding]::UTF8.GetBytes($canonical),
         [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pkcs1))
-    $signer = if ($DryRun) { 'MirrorPulse Dry Run' } else { 'MirrorPulse Team' }
+    $reader = [IO.StreamReader]::new($archive.GetEntry('manifest.json').Open())
+    try { $manifest = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+    $publisher = [string]$manifest.publisher
+    if ($manifest.adapterId -match '^com\.mirrorpulse\.' -or $publisher -in @('MirrorPulse', 'MirrorPulse Team') -or
+        [string]::IsNullOrWhiteSpace($publisher) -or $publisher.Trim() -cne $publisher -or
+        $publisher.Length -gt 128 -or $publisher -match '[\p{Cc}\p{Cf}]') {
+        throw 'Use your own Adapter ID and publisher name in eng/release-manifest.json.'
+    }
+    $signer = if ($DryRun) { 'MirrorPulse Dry Run' } else { $publisher }
     $envelope = [ordered]@{ algorithm = 'RSA-SHA256'; signer = $signer; signature = $signature; files = @($inventory) } | ConvertTo-Json -Depth 8
     $entry = $archive.CreateEntry('META-INF/mirrorpulse/signature.json', [IO.Compression.CompressionLevel]::Optimal)
     $entry.LastWriteTime = [DateTimeOffset]::new(1980, 1, 1, 0, 0, 0, [TimeSpan]::Zero)
@@ -51,6 +59,8 @@ try {
     try { $writer.Write($envelope) } finally { $writer.Dispose() }
     $envelope | Set-Content -LiteralPath "$PackagePath.signature.json" -Encoding utf8
     $rsa.ExportSubjectPublicKeyInfoPem() | Set-Content -LiteralPath "$PackagePath.public.pem" -Encoding utf8
+    $pin = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($rsa.ExportSubjectPublicKeyInfo()))
+    Write-Host "Publisher key SHA-256 (DER SubjectPublicKeyInfo): $pin"
 } finally {
     if ($rsa) { $rsa.Dispose() }
     if ($certificate) { $certificate.Dispose() }

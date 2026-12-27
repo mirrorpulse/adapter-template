@@ -10,4 +10,4 @@ $package = Join-Path $assets (@($manifest.files | Where-Object { $_.name.EndsWit
 $runtime = if ([Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture -eq [Runtime.InteropServices.Architecture]::Arm64) { 'win-arm64' } else { 'win-x64' }
 & (Join-Path $PSScriptRoot 'verify-template-worker.ps1') -PackagePath $package
 & (Join-Path $PSScriptRoot 'verify-template-product.ps1') -PackagePath $package -ProductRepositoryPath $product `
-    -ResultsDirectory (Join-Path $assets "process-$runtime") -OfficialSignature:([bool]$manifest.publish)
+    -ResultsDirectory (Join-Path $assets "process-$runtime")
